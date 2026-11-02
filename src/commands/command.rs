@@ -4,7 +4,7 @@ use std::any::Any;
 use std::slice::Iter;
 use std::str::FromStr;
 
-pub const REGEX_COMMAND: &str = r####"([\d\w$&+,:;=?@#|'<>.^*()%!-]*)|"([\d\w$&+,:;=?@#|'<>.^*()%!\- ]*)""####;
+pub const REGEX_COMMAND: &str = r####"([\d\w$&+,:;=?@#|'<>.^*()%!/\-]*)|"([\d\w$&+,:;=?@#|'<>.^*()%!/\- ]*)""####;
 
 #[derive(Clone, Debug)]
 pub struct Command {

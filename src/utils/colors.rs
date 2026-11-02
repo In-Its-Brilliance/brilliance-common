@@ -281,29 +281,39 @@ pub fn parse_to_terminal_colors(origin: &String) -> String {
 }
 
 pub fn parse_to_console_godot(origin: &String) -> String {
-    let mut result = origin.clone();
     let re = regex::Regex::new(COLORS_REGEX).unwrap();
+    let mut result = String::with_capacity(origin.len());
+    let mut cursor = 0;
+    let mut color_open = false;
 
-    let mut offset = 0;
-    for c in re.find_iter(&origin) {
-        if c.start() + offset >= 1 {
-            let pre = result.as_bytes()[c.start() - 1 + offset] as char;
-            if pre == '\\' {
-                result.remove(c.start() - 1 + offset);
-                offset -= 1;
-                continue;
-            }
+    for code in re.find_iter(origin) {
+        result.push_str(&origin[cursor..code.start()]);
+        cursor = code.end();
+
+        if result.ends_with('\\') {
+            result.pop();
+            result.push_str(code.as_str());
+            continue;
         }
 
-        let replace_str = match Color::from_str(c.as_str()) {
-            Some(c) => c.to_godot_tag(),
-            None => continue,
+        let Some(color) = Color::from_str(code.as_str()) else {
+            result.push_str(code.as_str());
+            continue;
         };
-        result.replace_range(c.start() + offset..c.end() + offset, &replace_str);
-        offset += replace_str.len() - c.as_str().len();
+
+        if color_open {
+            result.push_str("[/color]");
+            color_open = false;
+        }
+        if !matches!(color, Color::Reset) {
+            result.push_str(&color.to_godot_tag());
+            color_open = true;
+        }
     }
-    if result.find("[color").is_some() {
-        result = format!("{}{}", result, Color::Reset.to_godot_tag());
+
+    result.push_str(&origin[cursor..]);
+    if color_open {
+        result.push_str("[/color]");
     }
     result
 }
@@ -339,7 +349,7 @@ mod tests {
         let r = parse_to_console_godot(&"time: &8main &aINFO&r: text".to_string());
         assert_eq!(
             r,
-            "time: [color=#666666]main [color=#55FF55]INFO[/color]: text[/color]".to_string()
+            "time: [color=#666666]main [/color][color=#55FF55]INFO[/color]: text".to_string()
         );
     }
 }
