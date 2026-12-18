@@ -1,5 +1,7 @@
 #[cfg(feature = "wasm-plugin")]
 pub mod client_script_event;
+#[cfg(feature = "wasm-plugin")]
+pub mod command;
 pub mod generage_chunk;
 pub mod generage_world_macro;
 #[cfg(feature = "wasm-plugin")]

@@ -101,7 +101,8 @@ impl CompleteResponse {
     }
 
     pub fn sort_completions(&mut self) {
-        self.completions.sort_by(|a, b| a.get_completion().cmp(b.get_completion()));
+        self.completions
+            .sort_by(|a, b| a.get_completion().cmp(b.get_completion()));
     }
 
     pub fn merge_from(&mut self, other: &CompleteResponse) {
@@ -173,11 +174,11 @@ impl CompleteResponse {
                                         }
                                     }
                                 }
-                                ArgType::Callback(callback) => {
+                                ArgType::Completer(completer) => {
                                     let Some(context) = context else {
                                         continue;
                                     };
-                                    for choice in callback(context, &last_arg) {
+                                    for choice in context.complete(completer, &last_arg) {
                                         if let Some(completion) = Completion::generate_completion(&last_arg, &choice) {
                                             complete_response.add_completion(completion);
                                         }

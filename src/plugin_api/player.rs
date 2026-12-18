@@ -10,6 +10,8 @@ pub struct Player {
 #[cfg(feature = "wasm-plugin")]
 #[extism_pdk::host_fn]
 extern "ExtismHost" {
+    fn find_player_by_login_raw(login: String) -> String;
+    fn send_player_script_event_raw(client_id: u64, slug: String, json: String) -> ();
     fn get_player_world_slug_raw(client_id: u64) -> String;
     fn get_player_inventory_raw(client_id: u64) -> String;
 }
@@ -21,6 +23,19 @@ impl Player {
 
     pub fn get_client_id(&self) -> u64 {
         self.client_id
+    }
+
+    #[cfg(feature = "wasm-plugin")]
+    pub fn find_by_login(login: impl Into<String>) -> Result<Option<Self>, extism_pdk::Error> {
+        let json = unsafe { find_player_by_login_raw(login.into())? };
+        let client_id: Option<u64> = serde_json::from_str(&json)?;
+        Ok(client_id.map(Self::create))
+    }
+
+    #[cfg(feature = "wasm-plugin")]
+    pub fn send_event<T: Serialize>(&self, slug: impl Into<String>, payload: &T) -> Result<(), extism_pdk::Error> {
+        let json = serde_json::to_string(payload)?;
+        unsafe { send_player_script_event_raw(self.client_id, slug.into(), json) }
     }
 
     #[cfg(feature = "wasm-plugin")]

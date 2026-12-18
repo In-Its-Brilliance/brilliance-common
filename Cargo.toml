@@ -24,7 +24,7 @@ wasm-plugin = ["dep:brilliance-macros", "dep:extism-pdk"]
 members = ["macros"]
 
 [dependencies]
-log = { version = "0.4.34" }
+log = { version = "0.4" }
 num = "0.4"
 rand = "0.10.3"
 regex = "1.13.1"

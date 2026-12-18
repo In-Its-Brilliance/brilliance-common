@@ -1,4 +1,5 @@
 use super::PluginEvent;
+use crate::commands::command::Command;
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize)]
@@ -12,9 +13,15 @@ impl PluginEvent for PluginLoadEvent {
 extern "ExtismHost" {
     fn register_world_generator_raw(name: String) -> ();
     fn get_plugin_slug_raw() -> String;
+    fn register_command_raw(command_json: String) -> ();
 }
 
 impl PluginLoadEvent {
+    pub fn register_command(&self, command: Command) -> Result<(), extism_pdk::Error> {
+        let command_json = serde_json::to_string(&command)?;
+        unsafe { register_command_raw(command_json) }
+    }
+
     pub fn register_world_generator(&self, name: &str) -> Result<(), extism_pdk::Error> {
         unsafe { register_world_generator_raw(name.to_string()) }
     }

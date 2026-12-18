@@ -1,12 +1,13 @@
 use ahash::HashMap;
 use regex::Regex;
+use serde::{Deserialize, Serialize};
 use std::any::Any;
 use std::slice::Iter;
 use std::str::FromStr;
 
 pub const REGEX_COMMAND: &str = r####"([\d\w$&+,:;=?@#|'<>.^*()%!/\-]*)|"([\d\w$&+,:;=?@#|'<>.^*()%!/\- ]*)""####;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Command {
     name: String,
     subcommand_required: bool,
@@ -180,19 +181,30 @@ impl Command {
     }
 }
 
-#[derive(Clone, Debug)]
+/// Provides suggestions when completing a command argument.
+/// Suggested values do not restrict which values the argument accepts.
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub enum ArgType {
     Choices(Vec<String>),
+    Completer(Completer),
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub enum Completer {
+    Players,
+    // Serde rejects this variant: native function pointers cannot cross the WASM boundary.
+    #[serde(skip)]
     Callback(ArgCompleter),
 }
 
 pub trait ArgCompleterContext {
     fn world(&self) -> &dyn Any;
+    fn complete(&self, completer: &Completer, input: &str) -> Vec<String>;
 }
 
 pub type ArgCompleter = fn(&dyn ArgCompleterContext, &str) -> Vec<String>;
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Arg {
     name: String,
     required: bool,
@@ -226,13 +238,13 @@ impl Arg {
         self
     }
 
-    pub fn completer(mut self, completer: ArgCompleter) -> Self {
-        self.arg_type = Some(ArgType::Callback(completer));
+    pub fn completer(mut self, completer: Completer) -> Self {
+        self.arg_type = Some(ArgType::Completer(completer));
         self
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct CommandMatch {
     name: String,
     subcommand: Option<Box<CommandMatch>>,
