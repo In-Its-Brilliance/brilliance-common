@@ -1,7 +1,13 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-pub type Entry = (Duration, u32, Duration); // total, count, last
+#[derive(Default)]
+pub struct Entry {
+    pub total: Duration,
+    pub count: u32,
+    pub last: Duration,
+    pub max: Duration,
+}
 pub type SpansType = HashMap<&'static str, Entry>;
 
 pub struct RuntimeStorage {
@@ -14,10 +20,11 @@ impl RuntimeStorage {
     }
 
     pub fn push(&mut self, name: &'static str, elapsed: Duration) {
-        let entry = self.spans.entry(name).or_insert((Duration::ZERO, 0, Duration::ZERO));
-        entry.0 += elapsed;
-        entry.1 += 1;
-        entry.2 = elapsed;
+        let entry = self.spans.entry(name).or_default();
+        entry.total += elapsed;
+        entry.count += 1;
+        entry.last = elapsed;
+        entry.max = entry.max.max(elapsed);
     }
 
     pub fn get_spans(&self) -> &SpansType {
