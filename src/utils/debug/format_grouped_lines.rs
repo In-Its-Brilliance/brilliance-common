@@ -28,7 +28,7 @@ fn cut(s: &str, max: usize) -> String {
     s.chars().take(max).collect()
 }
 
-pub fn format_grouped_lines(spans: &SpansType) -> (String, Duration) {
+pub fn format_grouped_lines(spans: &SpansType) -> (String, Duration, Duration) {
     use std::collections::HashMap;
 
     let mut grouped: HashMap<&str, Vec<(&str, &Entry)>> = HashMap::new();
@@ -110,7 +110,21 @@ pub fn format_grouped_lines(spans: &SpansType) -> (String, Duration) {
         }
     }
 
-    (lines, total_parent_time)
+    (lines, total_parent_time, total_max)
+}
+
+pub fn format_grouped_lines_with_frame_totals(spans: &SpansType, frame_totals: &Entry) -> String {
+    let (mut lines, _, _) = format_grouped_lines(spans);
+    if !lines.ends_with('\n') {
+        lines.push('\n');
+    }
+
+    let avg = frame_totals.total.checked_div(frame_totals.count).unwrap_or_default();
+    lines.push_str(&format!(
+        "&f   {:<NAME_WIDTH$} │ {} │ {:>4} │ {} │ {}&r",
+        "Total", fmt_dur(frame_totals.max), "", fmt_dur(avg), fmt_dur(frame_totals.last),
+    ));
+    lines
 }
 
 #[cfg(test)]
@@ -135,10 +149,11 @@ mod tests {
             storage.push(name, avg * 2 - last);
             storage.push(name, last);
         }
-        let (text, total) = format_grouped_lines(storage.get_spans());
+        let (text, total, total_max) = format_grouped_lines(storage.get_spans());
 
         assert!(total > Duration::ZERO, "total_parent_time must be > 0");
         assert_eq!(total, Duration::from_millis(60));
+        assert_eq!(total_max, Duration::from_millis(80));
 
         assert_eq!(
             text,
