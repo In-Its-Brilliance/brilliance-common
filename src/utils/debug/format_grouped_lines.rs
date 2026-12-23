@@ -53,7 +53,7 @@ pub fn format_grouped_lines(spans: &SpansType) -> (String, Duration, Duration) {
     let total_max: Duration = roots.iter().map(|(_, max)| *max).sum();
 
     let mut lines = format!(
-        "&f   {:<NAME_WIDTH$} │ {:>TIME_WIDTH$} │ {:>4} │ {:>TIME_WIDTH$} │ {:>TIME_WIDTH$}&r\n",
+        "&f│  {:<NAME_WIDTH$} │ {:>TIME_WIDTH$} │ {:>4} │ {:>TIME_WIDTH$} │ {:>TIME_WIDTH$}&r\n",
         "Span", "Max", "%", "Avg", "Last"
     );
 
@@ -121,7 +121,7 @@ pub fn format_grouped_lines_with_frame_totals(spans: &SpansType, frame_totals: &
 
     let avg = frame_totals.total.checked_div(frame_totals.count).unwrap_or_default();
     lines.push_str(&format!(
-        "&f   {:<NAME_WIDTH$} │ {} │ {:>4} │ {} │ {}&r",
+        "&f│  {:<NAME_WIDTH$} │ {} │ {:>4} │ {} │ {}&r",
         "Total", fmt_dur(frame_totals.max), "", fmt_dur(avg), fmt_dur(frame_totals.last),
     ));
     lines
@@ -157,7 +157,7 @@ mod tests {
 
         assert_eq!(
             text,
-            "&f   Span                           │        Max │    % │        Avg │       Last&r
+            "&f│  Span                           │        Max │    % │        Avg │       Last&r
 &8├─ &aa                             &r &8├─&2    35.0ms&r &8├─&2 44%&r &8├─&2    25.0ms&r &8├─&2    15.0ms&r
 &8│  └─ &echild2                     &r &8│ &7     8.0ms&r &8│ &7 57%&r &8│ &7     5.0ms&r &8│ &7     2.0ms&r
 &8│  └─ &echild1                     &r &8│ &7     6.0ms&r &8│ &7 43%&r &8│ &7     4.0ms&r &8│ &7     6.0ms&r
